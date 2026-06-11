@@ -77,6 +77,16 @@ theorem structural_induction (α : Type*) (sys : FoundedSystem α)
     (P : α → Prop)
     (hind : ∀ x ∈ sys.elements, (∀ y ∈ sys.generate x, y ∈ sys.elements → P y) → P x)
     (x : α) (hx : x ∈ sys.elements) : P x := by
-  sorry
+  -- Classical foundation argument: if P failed somewhere, the set of
+  -- elements violating P would be a nonempty subset of `elements`; the
+  -- foundation axiom yields a member `m` none of whose generated elements
+  -- lie in the violating set — so all of `m`'s generated elements satisfy
+  -- P, and the induction hypothesis forces P m, a contradiction.
+  by_contra hPx
+  obtain ⟨m, hm_mem, hm_min⟩ := sys.foundation {z ∈ sys.elements | ¬ P z}
+    (fun z hz => hz.1) ⟨x, hx, hPx⟩
+  exact hm_mem.2 (hind m hm_mem.1 (fun y hy hy_el => by
+    by_contra hPy
+    exact hm_min y ⟨hy_el, hPy⟩ hy))
 
 end RSF.RecursiveFoundation
