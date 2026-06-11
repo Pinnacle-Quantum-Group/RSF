@@ -77,6 +77,9 @@ theorem even_density_half :
   · -- eventually 1/2 ≤ density n
     filter_upwards [Filter.eventually_ge_atTop 1] with n hn
     unfold naturalDensity
+    -- `naturalDensity` stores the generic `Classical.propDecidable` instance;
+    -- normalize to the canonical instance so `card_even_filter` matches.
+    simp only [Finset.filter_congr_decidable]
     rw [card_even_filter]
     have hn_pos : (0:ℝ) < (n:ℝ) := by exact_mod_cast hn
     rw [le_div_iff hn_pos]
@@ -88,6 +91,9 @@ theorem even_density_half :
   · -- eventually density n ≤ 1/2 + 1/(2n)
     filter_upwards [Filter.eventually_ge_atTop 1] with n hn
     unfold naturalDensity
+    -- `naturalDensity` stores the generic `Classical.propDecidable` instance;
+    -- normalize to the canonical instance so `card_even_filter` matches.
+    simp only [Finset.filter_congr_decidable]
     rw [card_even_filter]
     have hn_pos : (0:ℝ) < (n:ℝ) := by exact_mod_cast hn
     rw [div_le_iff hn_pos]
@@ -112,6 +118,7 @@ theorem successor_density_one :
   apply hlim.congr'
   filter_upwards [Filter.eventually_ge_atTop 1] with n hn
   unfold naturalDensity
+  simp only [Finset.filter_congr_decidable]
   rw [card_pos_filter]
   have hn_pos : (0:ℝ) < (n:ℝ) := by exact_mod_cast hn
   rw [Nat.cast_sub hn]
@@ -151,17 +158,18 @@ private lemma card_powers_le (n : ℕ) (hn : 1 ≤ n) :
     obtain ⟨hkn, m, rfl⟩ := hk
     rw [Finset.mem_range, Nat.lt_succ_iff, Nat.log_pow (by norm_num : 1 < 2)]
     exact (Nat.pow_le_iff_le_log (by norm_num) (by omega)).mp hkn.le
-  have hinj : Set.InjOn (fun k => Nat.log 2 k)
-      ↑(Finset.filter (fun k => ∃ m, 2 ^ m = k) (Finset.range n)) := by
+  have hinj : ∀ a ∈ Finset.filter (fun k => ∃ m, 2 ^ m = k) (Finset.range n),
+      ∀ b ∈ Finset.filter (fun k => ∃ m, 2 ^ m = k) (Finset.range n),
+      Nat.log 2 a = Nat.log 2 b → a = b := by
     intro a ha b hb hab
-    rw [Finset.mem_coe, Finset.mem_filter] at ha hb
-    obtain ⟨_, ma, rfl⟩ := ha.2
-    obtain ⟨_, mb, rfl⟩ := hb.2
-    simp only [Nat.log_pow (by norm_num : 1 < 2)] at hab
+    rw [Finset.mem_filter] at ha hb
+    obtain ⟨ma, rfl⟩ := ha.2
+    obtain ⟨mb, rfl⟩ := hb.2
+    rw [Nat.log_pow (by norm_num : 1 < 2), Nat.log_pow (by norm_num : 1 < 2)] at hab
     rw [hab]
   calc (Finset.filter (fun k => ∃ m, 2 ^ m = k) (Finset.range n)).card
       ≤ (Finset.range (Nat.log 2 n + 1)).card :=
-        Finset.card_le_card_of_injOn _ hmaps hinj
+        Finset.card_le_card_of_inj_on _ hmaps hinj
     _ = Nat.log 2 n + 1 := Finset.card_range _
 
 /-- `Nat.log 2 n` is dominated by the real logarithm: `log₂ n ≤ log n / log 2`. -/
@@ -214,7 +222,7 @@ theorem L2_2_powers_density_zero :
       calc ((Finset.filter (fun k => ∃ m, 2 ^ m = k)
           (Finset.range n)).card : ℝ) / n
           ≤ (Real.log n / Real.log 2 + 1) / n := by
-            exact div_le_div_of_le_of_nonneg hcard hn_pos.le
+            exact div_le_div_of_le hn_pos.le hcard
         _ = (Real.log 2)⁻¹ * (Real.log n / (n : ℝ)) + ((n : ℝ))⁻¹ := by
             field_simp
             ring
