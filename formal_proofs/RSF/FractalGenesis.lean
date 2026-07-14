@@ -156,10 +156,12 @@ theorem L8_5_endpoints_invariant (n : ℕ) :
     norm_num
   | succ n ih =>
     intro p hp
-    have hp' : p ∈ (stageIntervals n).image (fun q => (q.1 / 3, q.2 / 3)) ∪
-        (stageIntervals n).image (fun q => ((q.1 + 2) / 3, (q.2 + 2) / 3)) := hp
-    rw [Finset.mem_union] at hp'
-    rcases hp' with hL | hR
+    -- Unfold via the definition's own equation lemmas: a standalone type
+    -- ascription of the unfolded form leaves the second lambda's projections
+    -- as unresolved metavariables (CI run 29318292386).
+    simp only [stageIntervals] at hp
+    rw [Finset.mem_union] at hp
+    rcases hp with hL | hR
     · obtain ⟨q, hq, hqe⟩ := Finset.mem_image.mp hL
       obtain ⟨hq0, hq12, hq21⟩ := ih q hq
       have h1 : q.1 / 3 = p.1 := congrArg Prod.fst hqe
@@ -185,10 +187,11 @@ theorem L8_6_width (n : ℕ) :
   | succ n ih =>
     intro p hp
     show p.2 - p.1 = (1 / 3 : ℝ) ^ (n + 1)
-    have hp' : p ∈ (stageIntervals n).image (fun q => (q.1 / 3, q.2 / 3)) ∪
-        (stageIntervals n).image (fun q => ((q.1 + 2) / 3, (q.2 + 2) / 3)) := hp
-    rw [Finset.mem_union] at hp'
-    rcases hp' with hL | hR
+    -- Same equation-lemma unfolding as L8_5 (avoids the metavariable-laden
+    -- type ascription that failed in CI run 29318292386).
+    simp only [stageIntervals] at hp
+    rw [Finset.mem_union] at hp
+    rcases hp with hL | hR
     · obtain ⟨q, hq, hqe⟩ := Finset.mem_image.mp hL
       have hw := ih q hq
       have h1 : q.1 / 3 = p.1 := congrArg Prod.fst hqe
@@ -213,8 +216,8 @@ private lemma images_disjoint (n : ℕ) :
   intro x hxL hxR
   obtain ⟨q, hq, hqe⟩ := Finset.mem_image.mp hxL
   obtain ⟨r, hr, hre⟩ := Finset.mem_image.mp hxR
-  obtain ⟨hq0, hq12, hq21⟩ := L8_5_endpoints_invariant n q hq
-  obtain ⟨hr0, hr12, hr21⟩ := L8_5_endpoints_invariant n r hr
+  obtain ⟨-, hq12, hq21⟩ := L8_5_endpoints_invariant n q hq
+  obtain ⟨hr0, -, -⟩ := L8_5_endpoints_invariant n r hr
   have hqx : q.1 / 3 = x.1 := congrArg Prod.fst hqe
   have hrx : (r.1 + 2) / 3 = x.1 := congrArg Prod.fst hre
   -- Left form: x.1 = q.1/3 ≤ 1/3.  Right form: x.1 = (r.1+2)/3 ≥ 2/3.
