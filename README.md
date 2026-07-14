@@ -114,6 +114,21 @@ The set of all sets that don't contain themselves is replaced by a recursive str
 
 ---
 
+## From Cantor, Generatively (T6–T8)
+
+The historical root of ZFC is Cantor's treatment of infinity as a *completed* totality. RSF returns to Cantor's own starting points and re-derives them generatively: infinity is handled the way a ruler handles the number line between two points — by refinement, never by completion. At every stage the ruler carries finitely many marks; each refinement extends the last; any finite-precision measurement is resolved at some finite stage; and no stage — nor even the countable union of all stages — is ever "the continuum" as a finished object. Formalized in Lean 4 (`formal_proofs/RSF/`):
+
+### 6. Ruler Generativity (T6) — `GenerativeRuler.lean`
+Between any two marks `a < b`, the dyadic refinement process has exactly `2^n + 1` marks at depth `n` (L6.1), stays inside `[a, b]` (L6.2), extends without discarding (L6.3), and resolves **every** point of `[a, b]` to any precision `ε` at a **finite** depth (L6.4). Yet no stage is complete (`T6_never_complete`), the whole process is countable (`T6_marks_countable`), and every point of the continuum is the *limit* of the generation (`T6_generative_approximation`): points are destinations of generation, not pre-existing members of a completed uncountable set.
+
+### 7. Diagonal Generativity (T7) — `DiagonalGenerativity.lean`
+Cantor's diagonal argument, re-read: the diagonal is not evidence of a larger completed infinity — it is a **generator**. Against any listed stage it produces a fresh, never-listed structure (`freshSeq`, L7.3); iterating it yields strictly growing, duplicate-free stages of unbounded depth (L7.4–L7.7). The diagonal generator is precisely the witness of RSF **Axiom 5 (Recursive Infinity)** — formally instantiated in Lean (`instance : RecursiveInfinity (ℕ → Bool)`). What ZFC reads as "uncountably many reals," RSF reads as "the generation process never terminates."
+
+### 8. Fractal Genesis (T8) — `FractalGenesis.lean`
+Cantor's own middle-thirds set, built stage by stage: at depth `n` there are `2^n` intervals (L8.7) of width `(1/3)^n` (L8.6). The interval **count** explodes to infinity while the fractal **density** `(2/3)^n` vanishes (`T8_cardinality_density_divergence`) — at the very object Cantor built, "how many" and "how much" come apart. This grounds RSF's replacement of cardinality by recursive density (Axiom 9) in Cantor's first construction, and the generative residue (`cantorLimit`) provably persists at every depth without ever being "collected."
+
+---
+
 ## Metalogical Properties
 
 ### Consistency

@@ -13,6 +13,9 @@ The complete lemma derivation mapping for the PQG framework is maintained in:
 | RSF T2 (Continuum Resolution) | **TIGHT** | L4.1 spectrum dense, L4.2 CH dissolution |
 | RSF T3 (Russell's Transcendence) | **TIGHT** | Axiom 7 direct |
 | RSF T5 (Recursive Foundation) | **TIGHT (ANCHOR)** | Axiom 7 direct |
+| RSF T6 (Ruler Generativity) | **TIGHT** | L6.1 stage card, L6.2 containment, L6.3 nesting, L6.4 finite-stage ε-resolution |
+| RSF T7 (Diagonal Generativity) | **TIGHT (ANCHOR for Axiom 5)** | L7.1 diagonal escape, L7.3 fresh generator, L7.6 nodup stages; instantiates `RecursiveInfinity (ℕ → Bool)` |
+| RSF T8 (Fractal Genesis) | **TIGHT** | L8.6 width, L8.7 count 2^n, L8.8 density (2/3)^n; count/density divergence |
 
 ## RSF Axiom 9 (Density Convergence) -- Critical Cross-Framework Role
 
