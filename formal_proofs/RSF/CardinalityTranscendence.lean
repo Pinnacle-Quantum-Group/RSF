@@ -138,9 +138,9 @@ theorem L2_1_density_non_collapse :
   norm_num at this
 
 /-! ## L2.2 — No Hidden Hierarchy
-    Dyadic rationals {k/2^n} have high density but are countable.
-    Powers of 2 {1,2,4,8,...} have low density but are also countable.
-    D(dyadics) >> D(powers of 2), yet |dyadics| = |powers of 2| = ℵ₀. -/
+    Even numbers {0,2,4,6,...} have natural density 1/2.
+    Powers of 2 {1,2,4,8,...} have natural density 0.
+    D(evens) = 1/2 > 0 = D(powers of 2), yet |evens| = |powers of 2| = ℵ₀. -/
 
 def powersOf2Density (n : ℕ) : ℝ :=
   (Finset.filter (fun k => ∃ m, 2 ^ m = k) (Finset.range n)).card / n
@@ -227,13 +227,33 @@ theorem L2_2_powers_density_zero :
             field_simp
             ring
 
+/-- L2.2: there exist countable sets of naturals with *equal* cardinality
+    (`Cardinal.mk S = Cardinal.mk T`, both are countably infinite) whose
+    natural densities converge to *different* limits (`1/2` for the evens,
+    `0` for the powers of two). Density strictly refines cardinality: a
+    density gap `1/2 > 0` coexists with `|S| = |T| = ℵ₀`. -/
 theorem L2_2_no_hidden_hierarchy :
     ∃ (S T : Set ℕ), S.Countable ∧ T.Countable ∧
-    (∃ D_S D_T : ℝ, D_S > D_T ∧ D_T ≥ 0) := by
-  exact ⟨{n | Even n}, {n | ∃ m, 2 ^ m = n},
+      Cardinal.mk S = Cardinal.mk T ∧
+      Tendsto (naturalDensity S) atTop (nhds (1 / 2)) ∧
+      Tendsto (naturalDensity T) atTop (nhds 0) := by
+  refine ⟨{n | Even n}, {n | ∃ m, 2 ^ m = n},
     ({n | Even n} : Set ℕ).to_countable,
-    ({n | ∃ m, 2 ^ m = n} : Set ℕ).to_countable,
-    ⟨1/2, 0, by norm_num, le_refl 0⟩⟩
+    ({n | ∃ m, 2 ^ m = n} : Set ℕ).to_countable, ?_, even_density_half, ?_⟩
+  · -- Cardinality: both sets are countably infinite, hence mk = ℵ₀ on both sides.
+    have hS_inf : ({n : ℕ | Even n}).Infinite :=
+      Set.infinite_of_injective_forall_mem (f := fun n : ℕ => 2 * n)
+        (fun a b h => by simp only at h; omega) (fun n => even_two_mul n)
+    have hT_inf : ({n : ℕ | ∃ m, 2 ^ m = n}).Infinite :=
+      Set.infinite_of_injective_forall_mem (f := fun m : ℕ => 2 ^ m)
+        (Nat.pow_right_injective le_rfl) (fun m => ⟨m, rfl⟩)
+    haveI := hS_inf.to_subtype
+    haveI := hT_inf.to_subtype
+    rw [Cardinal.mk_eq_aleph0, Cardinal.mk_eq_aleph0]
+  · -- Density: naturalDensity of the powers set is definitionally powersOf2Density.
+    have h : naturalDensity {n : ℕ | ∃ m, 2 ^ m = n} = powersOf2Density := rfl
+    rw [h]
+    exact L2_2_powers_density_zero
 
 /-! ## Theorem T1 — Cardinality Transcendence
     Density ordering is not isomorphic to cardinality ordering. -/

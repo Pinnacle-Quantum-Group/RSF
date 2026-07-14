@@ -2,9 +2,15 @@
   RSF — Russell's Transcendence (Theorem T3)
   Pinnacle Quantum Group — April 2026
 
-  Proves that RSF eliminates Russell's paradox through the
-  Recursive Foundation axiom (Axiom 7): the distinction between
-  generation and membership prevents self-referential paradoxes.
+  Proves that RSF eliminates Russell's paradox. The core fact is the
+  diagonal theorem `no_russell_generator`: for ANY elements/generate
+  pair — with no foundation hypothesis whatsoever — no element can
+  generate the Russell collection {x ∈ elements | x ∉ generate x}.
+  This is Russell's classical diagonal argument, proved rather than
+  assumed. The remaining results are corollaries of the Recursive
+  Foundation axiom (Axiom 7), packaged as the `foundation` field of
+  `RecursiveSystem`: under foundation, the Russell collection collapses
+  to the whole element set and the generation relation is irreflexive.
   Reference: RSF README §Theorems, RSSN LEMMA_DERIVATIONS.md
 -/
 import Mathlib
@@ -38,6 +44,31 @@ theorem russell_collection_eq_elements (α : Type*) (sys : RecursiveSystem α) :
   constructor
   · exact fun ⟨h, _⟩ => h
   · exact fun h => ⟨h, sys.foundation x h⟩
+
+/-! ## 3b. The Diagonal Theorem: no element can generate the Russell collection
+
+This is the genuinely Russell-shaped fact, and it requires NO foundation
+hypothesis: for an arbitrary set of elements and an arbitrary generation
+map, no element can generate {x ∈ elements | x ∉ generate x}. A putative
+generator r would satisfy r ∈ generate r ↔ r ∉ generate r — Russell's
+diagonal contradiction. -/
+
+theorem no_russell_generator {α : Type*} (elements : Set α) (generate : α → Set α) :
+    ¬ ∃ r ∈ elements, generate r = {x ∈ elements | x ∉ generate x} := by
+  rintro ⟨r, hr, h⟩
+  have hmem : r ∈ generate r ↔ r ∈ elements ∧ r ∉ generate r := by
+    rw [Set.ext_iff] at h
+    simpa [Set.mem_sep_iff] using h r
+  have hdiag : r ∈ generate r ↔ r ∉ generate r :=
+    ⟨fun hg => (hmem.mp hg).2, fun hng => hmem.mpr ⟨hr, hng⟩⟩
+  exact iff_not_self hdiag
+
+/-- Packaging of the diagonal theorem for `RecursiveSystem`: no element of a
+recursive system can generate its Russell collection. Note this does not use
+the `foundation` field — it holds for any elements/generate pair. -/
+theorem no_russell_generator_in_system (α : Type*) (sys : RecursiveSystem α) :
+    ¬ ∃ r ∈ sys.elements, sys.generate r = russellCollection α sys :=
+  no_russell_generator sys.elements sys.generate
 
 /-! ## 4. No Paradox: Russell's collection doesn't lead to contradiction -/
 
