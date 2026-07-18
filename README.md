@@ -150,3 +150,52 @@ RSF requires a formal language beyond first-order logic, incorporating:
 - Doran, M. A. (2025). *Recursive Shape-Structured Notation (RSSN)  
 - Doran, M. A. (2025). *Fractal Tensor Calculus (FTC): A complete reformulation of tensor calculus using fractal recursion and emergent geometry principles*. 
 - Doran, M. A. (2025). *Unified Fractal Theory of Infinity: Replacing Cardinality with Recursive Density*. 
+
+
+---
+
+## Machine-Checked Verification and Falsifiability
+
+The core results above are formalized in Lean 4 (against a pinned Mathlib
+snapshot) under [`formal_proofs/RSF/`](formal_proofs/RSF/). Every push
+builds all proof files and audits their axiom footprint in CI
+([`.github/workflows/lean.yml`](.github/workflows/lean.yml)).
+
+### Claim → theorem map
+
+| Claim | Lean theorem | File |
+|---|---|---|
+| T1: cardinality transcendence | `RSF.CardinalityTranscendence.T1_cardinality_transcendence` | `CardinalityTranscendence.lean` |
+| T2: continuum resolution (no density gaps) | `RSF.ContinuumResolution.T2_continuum_resolution` | `ContinuumResolution.lean` |
+| L2.2: no hidden hierarchy collapse | `RSF.CardinalityTranscendence.L2_2_no_hidden_hierarchy` | `CardinalityTranscendence.lean` |
+| Axiom 7 blocks Russell's paradox | `RSF.RussellsTranscendence.no_russell_paradox` | `RussellsTranscendence.lean` |
+| Structural induction in founded systems | `RSF.RecursiveFoundation.structural_induction` | `RecursiveFoundation.lean` |
+| L3.2a (tightened): uniform convergence on compacts | `FTC.CurvatureConvergence.L3_2a.L3_2a_uniform_on_compact` | `L3_2a_Tightened.lean` |
+
+The full audited list lives in
+[`formal_proofs/RSF/AxiomAudit.lean`](formal_proofs/RSF/AxiomAudit.lean).
+
+### Reproducing the verification
+
+```bash
+lake exe cache get   # fetch the Mathlib olean cache (optional, much faster)
+lake build           # compile every module under formal_proofs/
+lake env lean formal_proofs/RSF/AxiomAudit.lean   # axiom footprint of each headline theorem
+```
+
+The toolchain is pinned by `lean-toolchain` and the dependency graph by
+`lake-manifest.json`, so verification runs against the same Mathlib
+snapshot everywhere.
+
+### What would falsify these results
+
+* **A broken proof.** Any change that invalidates a proof fails `lake build`
+  and therefore CI — the theorems cannot silently regress.
+* **An admitted or asserted result.** CI rejects admitted proofs (`sorryAx`)
+  and any custom axiom declaration. The trust base is exactly
+  `propext`, `Classical.choice`, `Quot.sound` — Lean's standard axioms.
+* **A mis-formalized statement.** What remains to trust is that each Lean
+  statement faithfully renders the informal claim. The claim → theorem map
+  above exists precisely so this can be checked: refuting a result here
+  means exhibiting a mismatch between a theorem statement and the claim it
+  formalizes — not taking the prose on faith.
